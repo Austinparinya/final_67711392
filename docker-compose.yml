@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  web:
+    build: .          # 🚀 สั่งให้อ่านไฟล์ Dockerfile เพื่อติดตั้ง PDO
+    container_name: hw11_helpdesk_web 
+    ports:
+      - "8092:80"     # 🚀 พอร์ตหน้าเว็บของนาย A คือ 8092
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: hw11_helpdesk_db
+    ports:
+      - "8093:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234"
+      MYSQL_DATABASE: final_db_67711392
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p1234"]
+      timeout: 20s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: hw11_helpdesk_pma
+    ports:
+      - "8094:80"     # 🚀 พอร์ต phpMyAdmin ของนาย B คือ 8094
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: "1234"
+      PMA_ROOT_PASSWORD: "1234"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
